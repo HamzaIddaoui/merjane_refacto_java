@@ -35,36 +35,51 @@ public class OrderService {
         List<Long> ids = new ArrayList<>();
         ids.add(orderId);
         Set<Product> products = order.getItems();
-        for (Product p : products) {
-            if (ProductType.fromType(p.getType()).equals(ProductType.NORMAL)) {
-                if (p.getAvailable() > 0) {
-                    p.setAvailable(p.getAvailable() - 1);
-                    productRepository.save(p);
-                } else {
-                    int leadTime = p.getLeadTime();
-                    if (leadTime > 0) {
-                        productService.notifyDelay(leadTime, p);
-                    }
-                }
-            } else if (ProductType.fromType(p.getType()).equals(ProductType.SEASONAL)) {
-                // Add new season rules
-                if ((LocalDate.now().isAfter(p.getSeasonStartDate()) && LocalDate.now().isBefore(p.getSeasonEndDate())
-                        && p.getAvailable() > 0)) {
-                    p.setAvailable(p.getAvailable() - 1);
-                    productRepository.save(p);
-                } else {
-                    productService.handleSeasonalProduct(p);
-                }
-            } else if (ProductType.fromType(p.getType()).equals(ProductType.EXPIRABLE)) {
-                if (p.getAvailable() > 0 && p.getExpiryDate().isAfter(LocalDate.now())) {
-                    p.setAvailable(p.getAvailable() - 1);
-                    productRepository.save(p);
-                } else {
-                    productService.handleExpiredProduct(p);
-                }
+        for (Product product : products) {
+            if (ProductType.fromType(product.getType()).equals(ProductType.NORMAL)) {
+                handleNormalProducts(product);
+            }
+
+            if (ProductType.fromType(product.getType()).equals(ProductType.SEASONAL)) {
+                handleSeasonalProducts(product);
+            }
+
+            if (ProductType.fromType(product.getType()).equals(ProductType.EXPIRABLE)) {
+                handleExpiredProducts(product);
             }
         }
 
         return new ProcessOrderResponse(order.getId());
+    }
+
+    private void handleExpiredProducts(Product product) {
+        if (product.getAvailable() > 0 && product.getExpiryDate().isAfter(LocalDate.now())) {
+            product.decreaseAvailability();
+            productRepository.save(product);
+        } else {
+            productService.handleExpiredProduct(product);
+        }
+    }
+
+    private void handleSeasonalProducts(Product product) {
+        if ((LocalDate.now().isAfter(product.getSeasonStartDate()) && LocalDate.now().isBefore(product.getSeasonEndDate())
+                && product.getAvailable() > 0)) {
+            product.decreaseAvailability();
+            productRepository.save(product);
+        } else {
+            productService.handleSeasonalProduct(product);
+        }
+    }
+
+    private void handleNormalProducts(Product product) {
+        if (product.isAvailable()) {
+            product.decreaseAvailability();
+            productRepository.save(product);
+        } else {
+            int leadTime = product.getLeadTime();
+            if (leadTime > 0) {
+                productService.notifyDelay(leadTime, product);
+            }
+        }
     }
 }
