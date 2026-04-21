@@ -21,11 +21,17 @@ import java.util.Set;
 
 public class OrderService {
 
-    @Autowired
-    private OrderRepository orderRepository;
-    private ExpiredProductStockHandler expiredProductStockHandler;
-    private SeasonalProductStockHandler seasonalProductStockHandler;
-    private NormalProductStockHandler normalProductStockHandler;
+    private final OrderRepository orderRepository;
+    private final ExpiredProductStockHandler expiredProductStockHandler;
+    private final SeasonalProductStockHandler seasonalProductStockHandler;
+    private final NormalProductStockHandler normalProductStockHandler;
+
+    public OrderService(OrderRepository orderRepository, ExpiredProductStockHandler expiredProductStockHandler, SeasonalProductStockHandler seasonalProductStockHandler, NormalProductStockHandler normalProductStockHandler) {
+        this.orderRepository = orderRepository;
+        this.expiredProductStockHandler = expiredProductStockHandler;
+        this.seasonalProductStockHandler = seasonalProductStockHandler;
+        this.normalProductStockHandler = normalProductStockHandler;
+    }
 
     public ProcessOrderResponse processOrder(Long orderId) {
         if(orderRepository.findById(orderId).isEmpty()){
