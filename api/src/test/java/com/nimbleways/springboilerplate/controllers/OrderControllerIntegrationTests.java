@@ -44,16 +44,21 @@ public class OrderControllerIntegrationTests {
         private ProductRepository productRepository;
 
         @Test
-        public void processOrderShouldReturn() throws Exception {
+        public void should_process_order_for_products() throws Exception {
+                // Given
                 List<Product> allProducts = createProducts();
                 Set<Product> orderItems = new HashSet<Product>(allProducts);
                 Order order = createOrder(orderItems);
                 productRepository.saveAll(allProducts);
                 order = orderRepository.save(order);
-                mockMvc.perform(post("/orders/{orderId}/processOrder", order.getId())
-                                .contentType("application/json"))
-                                .andExpect(status().isOk());
-                Order resultOrder = orderRepository.findById(order.getId()).get();
+
+                 // When
+                 mockMvc.perform(post("/orders/{orderId}/processOrder", order.getId())
+                                 .contentType("application/json"))
+                         .andExpect(status().isOk());
+                 Order resultOrder = orderRepository.findById(order.getId()).get();
+
+                // Then
                 assertEquals(resultOrder.getId(), order.getId());
         }
 
