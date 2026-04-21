@@ -6,6 +6,9 @@ import com.nimbleways.springboilerplate.entities.Product;
 import com.nimbleways.springboilerplate.enums.ProductType;
 import com.nimbleways.springboilerplate.exception.OrderNotFoundException;
 import com.nimbleways.springboilerplate.handlers.stock.StockHandler;
+import com.nimbleways.springboilerplate.handlers.stock.implementation.ExpiredProductStockHandler;
+import com.nimbleways.springboilerplate.handlers.stock.implementation.NormalProductStockHandler;
+import com.nimbleways.springboilerplate.handlers.stock.implementation.SeasonalProductStockHandler;
 import com.nimbleways.springboilerplate.repositories.OrderRepository;
 import com.nimbleways.springboilerplate.repositories.ProductRepository;
 import com.nimbleways.springboilerplate.services.implementations.product.ProductService;
@@ -13,14 +16,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public class OrderService {
 
     @Autowired
     private OrderRepository orderRepository;
-
-    private StockHandler stockHandler;
+    private ExpiredProductStockHandler expiredProductStockHandler;
+    private SeasonalProductStockHandler seasonalProductStockHandler;
+    private NormalProductStockHandler normalProductStockHandler;
 
     public ProcessOrderResponse processOrder(Long orderId) {
         if(orderRepository.findById(orderId).isEmpty()){
@@ -34,15 +39,15 @@ public class OrderService {
         Set<Product> products = order.getItems();
         for (Product product : products) {
             if (ProductType.fromType(product.getType()).equals(ProductType.NORMAL)) {
-                stockHandler.handleNormalProducts(product);
+                normalProductStockHandler.handleProduct(product);
             }
 
             if (ProductType.fromType(product.getType()).equals(ProductType.SEASONAL)) {
-                stockHandler.handleSeasonalProducts(product);
+                seasonalProductStockHandler.handleProduct(product);
             }
 
             if (ProductType.fromType(product.getType()).equals(ProductType.EXPIRABLE)) {
-                stockHandler.handleExpiredProducts(product);
+                expiredProductStockHandler.handleProduct(product);
             }
         }
 

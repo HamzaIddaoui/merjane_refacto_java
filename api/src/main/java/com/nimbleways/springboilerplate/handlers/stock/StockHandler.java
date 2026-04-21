@@ -9,42 +9,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.time.LocalDate;
 
 public abstract class StockHandler {
-    @Autowired
-    protected ProductService productService;
 
-    @Autowired
-    protected ProductRepository productRepository;
+    protected final ProductService productService;
 
-    @Autowired
-    protected OrderRepository orderRepository;
 
-    protected abstract void handleProduct(Product product);
-    protected abstract boolean isAvailable(Product product);
-    public void handleExpiredProducts(Product product) {
-        if (product.hasStock() && product.getExpiryDate().isAfter(LocalDate.now())) {
-            productService.updateStock(product);
-        } else {
-            productService.handleExpiredProduct(product);
-        }
+    protected final ProductRepository productRepository;
+
+
+    protected final OrderRepository orderRepository;
+
+    protected StockHandler(ProductService productService, ProductRepository productRepository, OrderRepository orderRepository) {
+        this.productService = productService;
+        this.productRepository = productRepository;
+        this.orderRepository = orderRepository;
     }
 
-    public void handleSeasonalProducts(Product product) {
-        if ((LocalDate.now().isAfter(product.getSeasonStartDate()) && LocalDate.now().isBefore(product.getSeasonEndDate())
-                && product.hasStock())) {
-            productService.updateStock(product);
-        } else {
-            productService.handleSeasonalProduct(product);
-        }
-    }
-
-    public void handleNormalProducts(Product product) {
-        if (product.hasStock()) {
-            productService.updateStock(product);
-        } else {
-            int leadTime = product.getLeadTime();
-            if (leadTime > 0) {
-                productService.notifyDelay(leadTime, product);
-            }
-        }
-    }
+    public abstract void handleProduct(Product product);
+    public abstract boolean isAvailable(Product product);
 }
