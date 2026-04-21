@@ -41,7 +41,7 @@ public class OrderController {
         ids.add(orderId);
         Set<Product> products = order.getItems();
         for (Product p : products) {
-            if (p.getType().equals("NORMAL")) {
+            if ("NORMAL".equals(p.getType())) {
                 if (p.getAvailable() > 0) {
                     p.setAvailable(p.getAvailable() - 1);
                     productRepository.save(p);
@@ -51,7 +51,7 @@ public class OrderController {
                         productService.notifyDelay(leadTime, p);
                     }
                 }
-            } else if (p.getType().equals("SEASONAL")) {
+            } else if ("SEASONAL".equals(p.getType())) {
                 // Add new season rules
                 if ((LocalDate.now().isAfter(p.getSeasonStartDate()) && LocalDate.now().isBefore(p.getSeasonEndDate())
                         && p.getAvailable() > 0)) {
@@ -60,7 +60,7 @@ public class OrderController {
                 } else {
                     productService.handleSeasonalProduct(p);
                 }
-            } else if (p.getType().equals("EXPIRABLE")) {
+            } else if ("EXPIRABLE".equals(p.getType())) {
                 if (p.getAvailable() > 0 && p.getExpiryDate().isAfter(LocalDate.now())) {
                     p.setAvailable(p.getAvailable() - 1);
                     productRepository.save(p);
