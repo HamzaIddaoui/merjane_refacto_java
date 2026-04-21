@@ -8,19 +8,20 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDate;
 
-public class StockHandler {
+public abstract class StockHandler {
     @Autowired
-    private ProductService productService;
+    protected ProductService productService;
 
     @Autowired
-    private ProductRepository productRepository;
+    protected ProductRepository productRepository;
 
     @Autowired
-    private OrderRepository orderRepository;
+    protected OrderRepository orderRepository;
+
+    protected abstract void handleProduct(Product product);
     public void handleExpiredProducts(Product product) {
         if (product.isAvailable() && product.getExpiryDate().isAfter(LocalDate.now())) {
-            product.decreaseAvailability();
-            productRepository.save(product);
+            productService.updateStock(product);
         } else {
             productService.handleExpiredProduct(product);
         }
@@ -29,8 +30,7 @@ public class StockHandler {
     public void handleSeasonalProducts(Product product) {
         if ((LocalDate.now().isAfter(product.getSeasonStartDate()) && LocalDate.now().isBefore(product.getSeasonEndDate())
                 && product.isAvailable())) {
-            product.decreaseAvailability();
-            productRepository.save(product);
+            productService.updateStock(product);
         } else {
             productService.handleSeasonalProduct(product);
         }
@@ -38,8 +38,7 @@ public class StockHandler {
 
     public void handleNormalProducts(Product product) {
         if (product.isAvailable()) {
-            product.decreaseAvailability();
-            productRepository.save(product);
+            productService.updateStock(product);
         } else {
             int leadTime = product.getLeadTime();
             if (leadTime > 0) {
