@@ -1,7 +1,8 @@
-package com.nimbleways.springboilerplate.services.implementations;
+package com.nimbleways.springboilerplate.services.implementations.product;
 
 import java.time.LocalDate;
 
+import com.nimbleways.springboilerplate.services.implementations.NotificationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

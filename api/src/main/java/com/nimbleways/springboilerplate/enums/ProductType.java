@@ -24,4 +24,6 @@ public enum ProductType {
             default -> throw new IncorrectProductTypeException(type);
         };
     }
+
+
 }
