@@ -1,14 +1,13 @@
 package com.nimbleways.springboilerplate.services.implementations.order;
 
-import com.nimbleways.springboilerplate.contollers.OrderController;
 import com.nimbleways.springboilerplate.dto.product.ProcessOrderResponse;
 import com.nimbleways.springboilerplate.entities.Order;
 import com.nimbleways.springboilerplate.entities.Product;
 import com.nimbleways.springboilerplate.enums.ProductType;
+import com.nimbleways.springboilerplate.exception.OrderNotFoundException;
 import com.nimbleways.springboilerplate.repositories.OrderRepository;
 import com.nimbleways.springboilerplate.repositories.ProductRepository;
 import com.nimbleways.springboilerplate.services.implementations.product.ProductService;
-import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDate;
@@ -25,8 +24,12 @@ public class OrderService {
 
     @Autowired
     private OrderRepository orderRepository;
-    @NotNull
-    public ProcessOrderResponse process(Long orderId) {
+
+    public ProcessOrderResponse processOrder(Long orderId) {
+        if(orderRepository.findById(orderId).isEmpty()){
+            throw new OrderNotFoundException(orderId);
+        }
+
         Order order = orderRepository.findById(orderId).get();
         System.out.println(order);
         List<Long> ids = new ArrayList<>();
