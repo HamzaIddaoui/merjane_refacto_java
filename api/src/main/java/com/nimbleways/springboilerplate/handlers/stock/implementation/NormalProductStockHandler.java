@@ -6,7 +6,7 @@ import com.nimbleways.springboilerplate.handlers.stock.StockHandler;
 public class NormalProductStockHandler extends StockHandler {
     @Override
     protected void handleProduct(Product product) {
-        if (product.isAvailable()) {
+        if (isAvailable(product)) {
             productService.updateStock(product);
         } else {
             int leadTime = product.getLeadTime();
@@ -14,5 +14,10 @@ public class NormalProductStockHandler extends StockHandler {
                 productService.notifyDelay(leadTime, product);
             }
         }
+    }
+
+    @Override
+    protected boolean isAvailable(Product product) {
+        return product.hasStock();
     }
 }

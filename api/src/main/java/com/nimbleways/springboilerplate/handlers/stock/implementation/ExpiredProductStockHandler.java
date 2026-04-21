@@ -8,10 +8,15 @@ import java.time.LocalDate;
 public class ExpiredProductStockHandler extends StockHandler {
     @Override
     protected void handleProduct(Product product) {
-        if (product.isAvailable() && product.getExpiryDate().isAfter(LocalDate.now())) {
+        if (isAvailable(product)) {
             productService.updateStock(product);
         } else {
             productService.handleExpiredProduct(product);
         }
+    }
+
+    @Override
+    protected boolean isAvailable(Product product) {
+        return product.hasStock() && product.isNotExpired();
     }
 }

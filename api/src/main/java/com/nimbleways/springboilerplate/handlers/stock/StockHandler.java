@@ -19,8 +19,9 @@ public abstract class StockHandler {
     protected OrderRepository orderRepository;
 
     protected abstract void handleProduct(Product product);
+    protected abstract boolean isAvailable(Product product);
     public void handleExpiredProducts(Product product) {
-        if (product.isAvailable() && product.getExpiryDate().isAfter(LocalDate.now())) {
+        if (product.hasStock() && product.getExpiryDate().isAfter(LocalDate.now())) {
             productService.updateStock(product);
         } else {
             productService.handleExpiredProduct(product);
@@ -29,7 +30,7 @@ public abstract class StockHandler {
 
     public void handleSeasonalProducts(Product product) {
         if ((LocalDate.now().isAfter(product.getSeasonStartDate()) && LocalDate.now().isBefore(product.getSeasonEndDate())
-                && product.isAvailable())) {
+                && product.hasStock())) {
             productService.updateStock(product);
         } else {
             productService.handleSeasonalProduct(product);
@@ -37,7 +38,7 @@ public abstract class StockHandler {
     }
 
     public void handleNormalProducts(Product product) {
-        if (product.isAvailable()) {
+        if (product.hasStock()) {
             productService.updateStock(product);
         } else {
             int leadTime = product.getLeadTime();

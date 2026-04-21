@@ -39,11 +39,20 @@ public class Product {
     @Column(name = "season_end_date")
     private LocalDate seasonEndDate;
 
-    public Boolean isAvailable(){
+    public Boolean hasStock(){
         return available > 0;
     }
 
     public void decreaseAvailability(){
         available--;
+    }
+
+    public Boolean inCurrentSeason(){
+        return LocalDate.now().isAfter(seasonStartDate)
+                && (LocalDate.now().isBefore(seasonEndDate));
+    }
+
+    public Boolean isNotExpired(){
+        return expiryDate.isAfter(LocalDate.now());
     }
 }
